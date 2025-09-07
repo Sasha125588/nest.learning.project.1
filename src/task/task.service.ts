@@ -33,9 +33,12 @@ export class TaskService {
   }
 
   create(dto: CreateTaskDto) {
+    const { title, tags } = dto;
+
     const newTask = {
       id: this.tasks.length + 1,
-      title: dto.title,
+      title,
+      tags,
       isCompleted: false,
     };
 
