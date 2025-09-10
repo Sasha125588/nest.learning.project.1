@@ -12,7 +12,7 @@ import { TaskService } from './task.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 
-@Controller('task')
+@Controller('tasks')
 export class TaskController {
   constructor(private readonly taskService: TaskService) {}
 
@@ -23,7 +23,7 @@ export class TaskController {
 
   @Get('/:id')
   getById(@Param('id') taskId: string) {
-    return this.taskService.getById(+taskId);
+    return this.taskService.getById(taskId);
   }
 
   @Post()
@@ -33,16 +33,16 @@ export class TaskController {
 
   @Put('/:id')
   update(@Param('id') taskId: string, @Body() dto: UpdateTaskDto) {
-    return this.taskService.update(+taskId, dto);
+    return this.taskService.update(taskId, dto);
   }
 
   @Patch('/:id')
   patch(@Param('id') taskId: string, @Body() dto: Partial<UpdateTaskDto>) {
-    return this.taskService.patch(+taskId, dto);
+    return this.taskService.patch(taskId);
   }
 
   @Delete('/:id')
   delete(@Param('id') taskId: string) {
-    return this.taskService.delete(+taskId);
+    return this.taskService.delete(taskId);
   }
 }

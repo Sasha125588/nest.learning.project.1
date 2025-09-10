@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  IsUUID,
   Length,
 } from 'class-validator';
 import { StartsWith } from '../decorators/starts-with.decorator';
@@ -23,13 +24,9 @@ export class CreateTaskDto {
   @Length(2, 50)
   title: string;
 
-  @IsInt()
-  @IsPositive({ message: 'priority positive number' })
-  @IsOptional()
-  priority: number;
+  isCompleted: boolean;
 
   @IsArray()
-  @IsEnum(TaskTag, { each: true })
-  @IsOptional()
-  tags: TaskTag[];
+  @IsUUID('4', { each: true })
+  actorIds: string[];
 }

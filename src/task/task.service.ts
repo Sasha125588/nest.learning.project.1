@@ -1,29 +1,30 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { title } from 'process';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { TaskEntity } from './entities/task.entity';
+import { In, Repository } from 'typeorm';
+import { ActorEntity } from 'src/actor/entities/actor.entity';
 
 @Injectable()
 export class TaskService {
-  private tasks = [
-    {
-      id: 1,
-      title: 'hello',
-      isCompleted: false,
-    },
-    {
-      id: 2,
-      title: 'Ldsaldsadl',
-      isCompleted: true,
-    },
-  ];
+  constructor(
+    @InjectRepository(TaskEntity)
+    private readonly taskRepository: Repository<TaskEntity>,
+    @InjectRepository(ActorEntity)
+    private readonly actorRepository: Repository<ActorEntity>,
+  ) {}
 
-  getAll() {
-    return this.tasks;
+  async getAll(): Promise<TaskEntity[]> {
+    return await this.taskRepository.find();
   }
 
-  getById(taskId: number) {
-    const task = this.tasks.find((task) => task.id === taskId);
+  async getById(taskId: string) {
+    const task = await this.taskRepository.findOne({
+      where: {
+        id: taskId,
+      },
+    });
 
     if (!task) {
       throw new NotFoundException('Task not found');
@@ -32,42 +33,43 @@ export class TaskService {
     return task;
   }
 
-  create(dto: CreateTaskDto) {
-    const { title, tags } = dto;
+  async create(dto: CreateTaskDto) {
+    const { title, isCompleted, actorIds } = dto;
 
-    const newTask = {
-      id: this.tasks.length + 1,
+    const actors = await this.actorRepository.find({
+      where: { id: In(actorIds) },
+    });
+
+    if (!actors) throw new NotFoundException('Actors not found');
+
+    const task = this.taskRepository.create({
       title,
-      tags,
-      isCompleted: false,
-    };
+      isCompleted,
+      actors,
+    });
 
-    this.tasks.push(newTask);
-
-    return newTask;
+    return await this.taskRepository.save(task);
   }
 
-  update(taskId: number, dto: UpdateTaskDto) {
-    const task = this.getById(taskId);
+  async update(taskId: string, dto: UpdateTaskDto) {
+    const task = await this.getById(taskId);
 
-    Object.assign(task, dto);
-
-    return task;
+    await this.taskRepository.update(task.id, dto);
   }
 
-  patch(taskId: number, dto: Partial<UpdateTaskDto>) {
-    const task = this.getById(taskId);
+  async patch(taskId: string) {
+    const task = await this.getById(taskId);
 
-    Object.assign(task, dto);
-
-    return task;
+    return await this.taskRepository.update(taskId, {
+      isCompleted: !task.isCompleted,
+    });
   }
 
-  delete(taskId: number) {
-    const deletedTask = this.getById(taskId);
+  async delete(taskId: string) {
+    const task = await this.getById(taskId);
 
-    this.tasks = this.tasks.filter((task) => task.id !== deletedTask.id);
+    await this.taskRepository.delete(task.id);
 
-    return deletedTask;
+    return task.id;
   }
 }
